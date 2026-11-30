@@ -31,6 +31,7 @@ only white space. This line is 135 characters.
 """
 
 import os
+import shutil
 
 # The one line. Written as a single literal so the file it produces is
 # byte-identical on every run: no timestamps, no randomness, no input.
@@ -46,15 +47,13 @@ def main():
 
     # Clean only the contents of the output folder, never the folder
     # itself: the grader mounts it, and removing it fails with EPERM.
+    # shutil.rmtree handles nested directories in one call, where the
+    # manual walk above could leave an empty directory behind if a
+    # removal failed midway; symlinks are unlinked, never followed.
     for name in os.listdir(output_dir):
         path = os.path.join(output_dir, name)
         if os.path.isdir(path) and not os.path.islink(path):
-            for root, dirs, files in os.walk(path, topdown=False):
-                for f in files:
-                    os.remove(os.path.join(root, f))
-                for d in dirs:
-                    os.rmdir(os.path.join(root, d))
-            os.rmdir(path)
+            shutil.rmtree(path)
         else:
             os.remove(path)
 
